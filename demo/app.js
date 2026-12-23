@@ -10,7 +10,7 @@
   // ---------- Archivio ----------
   function load() {
     try { D = JSON.parse(localStorage.getItem(KEY)); } catch (e) { D = null; }
-    if (!D || !D.settings || D.version !== 1) { D = seed(); save(); }
+    if (!D || !D.settings || D.version !== 2) { D = seed(); save(); }
     return D;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} }
@@ -43,7 +43,7 @@
 
   function seed() {
     var S = K.SEED, r = rnd(42);
-    D = { version: 1, seq: {}, settings: {}, categories: [], items: [], tables: [], sessions: [], orders: [], order_items: [],
+    D = { version: 2, seq: {}, settings: {}, categories: [], items: [], tables: [], sessions: [], orders: [], order_items: [],
           calls: [], reservations: [], staff: [], haccp: [], haccp_equipment: [], audit: [], payments: [], payment_items: [] };
     Object.keys(K.DEFAULT_SETTINGS).forEach(function (k) { D.settings[k] = K.DEFAULT_SETTINGS[k]; });
     Object.keys(S.settings).forEach(function (k) {
@@ -119,6 +119,12 @@
     res.forEach(function (x) {
       ins("reservations", { name: x[2] + " (esempio)", phone: "+39 300 000 00" + pad(D.seq.reservations || 0), email: "", day: addDays(today(), x[0]), time: x[1],
         people: x[3], note: x[5] || "", status: x[4], table_id: null, source: x[4] === "richiesta" ? "sito" : "telefono", created_at: fmt(now()) });
+    });
+    // alcune prenotazioni hanno già il tavolo: sulla mappa sono gialle
+    [["Ferrari", 5], ["Russo", 6], ["Esposito", 1], ["Bianchi", 8]].forEach(function (x) {
+      var r = D.reservations.find(function (y) { return y.name.indexOf(x[0]) === 0; });
+      var t = D.tables.find(function (y) { return y.number === x[1]; });
+      if (r && t) r.table_id = t.id;
     });
     D.settings.rev = "1";
     return D;
@@ -357,7 +363,51 @@
       reservations_today: resToday.length, people_today: resToday.reduce(function (a, r) { return a + r.people; }, 0),
       reservations_to_confirm: D.reservations.filter(function (r) { return r.status === "richiesta" && r.day >= td; }).length };
   }
-  function addReservation(s, name, phone, email, day, time, people, note, source) {
+  var ACTIVE_RES = ["richiesta", "confermata", "arrivata"];
+  function at(day, hhmm) { return parse(day + " " + hhmm + ":00"); }
+  function resMinutes(s) { return (+s.reservation_minutes || 120) * 60000; }
+  function tableBusy(s, tid, day) {
+    var dur = resMinutes(s), out = D.reservations.filter(function (r) { return r.table_id === tid && r.day === day && ACTIVE_RES.indexOf(r.status) >= 0; })
+      .map(function (r) { var a = at(day, r.time); return [a, new Date(a.getTime() + dur)]; });
+    if (day === today() && openSession(tid)) out.push([new Date(Date.now() - 12 * 3600000), new Date(Date.now() + dur)]);
+    return out;
+  }
+  function tableTimes(s, tid, day, step) {
+    step = step || 15;
+    var dur = resMinutes(s), busy = tableBusy(s, tid, day), earliest = Date.now() + 30 * 60000, out = [];
+    hours(s)[weekday(new Date(day + "T12:00:00"))].forEach(function (x) {
+      for (var t = at(day, x[0]).getTime(), last = at(day, x[1]).getTime() - 30 * 60000; t <= last; t += step * 60000) {
+        if (t >= earliest && !busy.some(function (b) { return b[0].getTime() < t + dur && b[1].getTime() > t; })) out.push(fmt(new Date(t)).slice(11, 16));
+      }
+    });
+    return out;
+  }
+  function canArrive(s, day, hhmm) {
+    var a = at(day, hhmm).getTime();
+    if (a < Date.now() + 30 * 60000) return false;
+    return hours(s)[weekday(new Date(day + "T12:00:00"))].some(function (x) { return at(day, x[0]).getTime() <= a && a <= at(day, x[1]).getTime() - 30 * 60000; });
+  }
+  function nextArrival(s) {
+    for (var k = 0; k < 8; k++) {
+      var d = addDays(today(), k), list = hours(s)[weekday(new Date(d + "T12:00:00"))];
+      for (var i = 0; i < list.length; i++)
+        for (var t = at(d, list[i][0]).getTime(), last = at(d, list[i][1]).getTime() - 30 * 60000; t <= last; t += 15 * 60000)
+          if (t >= Date.now() + 30 * 60000) return [d, fmt(new Date(t)).slice(11, 16)];
+    }
+    return [today(), "20:00"];
+  }
+  function tableMap(s, day, hhmm) {
+    var dur = resMinutes(s), start = at(day, hhmm).getTime(), end = start + dur, n = Date.now();
+    return D.tables.filter(function (t) { return t.active; }).sort(function (a, b) { return a.area.localeCompare(b.area) || a.number - b.number; }).map(function (t) {
+      var res = D.reservations.filter(function (r) { return r.table_id === t.id && r.day === day && ACTIVE_RES.indexOf(r.status) >= 0; })
+        .map(function (r) { return r.time; }).sort();
+      var state = "libero";
+      if (openSession(t.id) && start < n + dur && end > n) state = "in_uso";
+      else if (res.some(function (x) { var a = at(day, x).getTime(); return a < end && a + dur > start; })) state = "prenotato";
+      return { id: t.id, number: t.number, area: t.area, seats: t.seats, state: state, booked: res };
+    });
+  }
+  function addReservation(s, name, phone, email, day, time, people, note, source, tableId) {
     name = String(name).trim(); phone = String(phone).trim();
     if (name.length < 2 || name.length > 80 || phone.length < 5 || phone.length > 30) throw new Problem("Inserisci nome e telefono.");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{2}:\d{2}$/.test(time)) throw new Problem("Data o ora non valida.");
@@ -369,8 +419,14 @@
       var wd = weekday(new Date(day + "T12:00:00"));
       if (!hours(s)[wd].some(function (x) { return x[0] <= time && time < x[1]; })) throw new Problem("A quell'ora siamo chiusi: guarda gli orari.");
     }
+    if (tableId) {
+      var tb = byId("tables", tableId);
+      if (!tb || !tb.active) throw new Problem("Tavolo non trovato.", 404);
+      if (people > tb.seats) throw new Problem("Il tavolo " + tb.number + " ha " + tb.seats + " posti: scegline uno più grande.");
+      if (tableTimes(s, tb.id, day, 5).indexOf(time) < 0) throw new Problem("Il tavolo " + tb.number + " non è libero a quell'ora: scegli un altro orario.", 409);
+    }
     var r = ins("reservations", { name: name, phone: phone, email: String(email || "").trim().slice(0, 120), day: day, time: time, people: people,
-      note: String(note || "").trim().slice(0, 500), status: source === "sito" ? "richiesta" : "confermata", table_id: null, source: source, created_at: fmt(now()) });
+      note: String(note || "").trim().slice(0, 500), status: source === "sito" ? "richiesta" : "confermata", table_id: tableId || null, source: source, created_at: fmt(now()) });
     bump();
     return r.id;
   }
@@ -544,6 +600,34 @@
     return json({ ok: true });
   });
 
+  route("GET", "/api/prenota/tavoli", function (q) {
+    var s = D.settings, giorno = q.get("giorno") || "", ora = q.get("ora") || "", day;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(giorno) || !/^\d{2}:\d{2}$/.test(ora)) {
+      var first = nextArrival(s);
+      day = /^\d{4}-\d{2}-\d{2}$/.test(giorno) ? giorno : first[0];
+      ora = day === first[0] ? first[1] : ((hours(s)[weekday(new Date(day + "T12:00:00"))][0] || ["20:00"])[0]);
+    } else day = giorno;
+    return json({ day: day, time: ora, minutes: +s.reservation_minutes || 120, open: canArrive(s, day, ora), tables: tableMap(s, day, ora) });
+  });
+  route("GET", "/api/prenota/tavoli/(\\d+)/orari", function (q, f, m) {
+    var s = D.settings, t = byId("tables", +m[1]), day = /^\d{4}-\d{2}-\d{2}$/.test(q.get("giorno") || "") ? q.get("giorno") : today();
+    if (!t || !t.active) throw new Problem("Tavolo non trovato.", 404);
+    if (day > addDays(today(), +s.reservation_days_ahead)) return json({ day: day, times: [] });
+    return json({ day: day, number: t.number, seats: t.seats, times: tableTimes(s, t.id, day) });
+  });
+  route("POST", "/api/prenota/tavolo", function (q, f, m, b) {
+    if (b.website) return json({ ok: true });
+    if (D.settings.table_booking !== "1") throw new Problem("La scelta del tavolo non è attiva: usa il modulo.", 409);
+    var id = addReservation(D.settings, b.name || "", b.phone || "", b.email || "", String(b.day || ""), String(b.time || ""), int(b.people), b.note || "", "sito", int(b.table_id));
+    return json({ ok: true, id: id }, 201);
+  });
+  route("POST", "/api/admin/prenotazioni", function (q, f, m, b) {
+    var st = staffOf("prenotazioni");
+    var id = addReservation(D.settings, b.name || "", b.phone || "", "", String(b.day || ""), String(b.time || ""), int(b.people), b.note || "", "telefono", int(b.table_id) || null);
+    audit(st.name, "Prenotazione #" + id + " con tavolo dalla mappa");
+    return json({ ok: true, id: id }, 201);
+  });
+
   // personale
   route("GET", "/admin/login", function (q) {
     var names = D.staff.filter(function (x) { return x.active; }).map(function (x) { return x.name; });
@@ -699,7 +783,7 @@
     var rows = D.reservations.filter(function (r) { return r.day === day; }).sort(function (a, b) { return a.time < b.time ? -1 : a.time > b.time ? 1 : a.id - b.id; })
       .map(function (r) { var t = r.table_id && byId("tables", r.table_id); return Object.assign({ table_number: t ? t.number : null }, r); });
     var pending = D.reservations.filter(function (r) { return r.status === "richiesta" && r.day >= today(); }).sort(function (a, b) { return (a.day + a.time) < (b.day + b.time) ? -1 : 1; });
-    return adminPage(st, "admin/prenotazioni.html", { day: day, rows: rows, pending: pending,
+    return adminPage(st, "admin/prenotazioni.html", { day: day, rows: rows, pending: pending, today: today(),
       tables: D.tables.filter(function (t) { return t.active; }).sort(function (a, b) { return a.number - b.number; }),
       people: rows.filter(function (r) { return ["richiesta", "confermata", "arrivata"].indexOf(r.status) >= 0; }).reduce(function (a, r) { return a + r.people; }, 0),
       prev: addDays(day, -1), next: addDays(day, 1) });
@@ -764,7 +848,7 @@
     return { download: { name: "haccp_" + mese + ".csv", text: csv(rows) } };
   });
   var FIELDS = ["name", "tagline", "about", "address", "phone", "email", "whatsapp", "instagram", "facebook", "closed_note", "theme_primary", "theme_bg", "currency", "timezone"];
-  var FLAGS = ["require_table_code", "staff_opens_tables", "ask_covers", "reservations_enabled", "preview"];
+  var FLAGS = ["require_table_code", "staff_opens_tables", "ask_covers", "reservations_enabled", "table_booking", "preview"];
   route("GET", "/admin/impostazioni", function () {
     var st = staffOf("impostazioni"), h = hours(D.settings), edit = [];
     for (var d = 0; d < 7; d++) edit.push(h[d].concat([["", ""], ["", ""]]).slice(0, 2));
@@ -779,7 +863,7 @@
         FIELDS.forEach(function (k) { if (f.has(k)) s[k] = String(f.get(k) || "").trim().slice(0, 2000); });
         FLAGS.forEach(function (k) { s[k] = f.get(k) ? "1" : "0"; });
         s.cover_charge_cents = String(cents(f.get("cover")));
-        ["reservation_max_people", "reservation_days_ahead"].forEach(function (k) { s[k] = String(Math.max(1, int(f.get(k), 1))); });
+        ["reservation_max_people", "reservation_days_ahead", "reservation_minutes"].forEach(function (k) { s[k] = String(Math.max(1, int(f.get(k), 1))); });
         var hh = {};
         for (var d = 0; d < 7; d++) { var ranges = []; for (var i = 0; i < 2; i++) { var a = f.get("h" + d + "_" + i + "_a"), b = f.get("h" + d + "_" + i + "_b"); if (a && b) ranges.push([a, b]); } hh[d] = ranges; }
         s.hours = JSON.stringify(hh);

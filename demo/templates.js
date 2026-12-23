@@ -807,7 +807,14 @@ if(runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "s")),"res
 output += " checked";
 ;
 }
-output += "> Accetta richieste di prenotazione</label></div>\n  <div class=\"two\">\n    <label>Persone massime per richiesta<input type=\"number\" name=\"reservation_max_people\" min=\"1\" value=\"";
+output += "> Accetta richieste di prenotazione</label>\n    <label><input type=\"checkbox\" name=\"table_booking\" value=\"1\"";
+if(runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "s")),"table_booking") == "1") {
+output += " checked";
+;
+}
+output += "> I clienti possono scegliere il tavolo dalla mappa (verde libero, rosso in uso, giallo prenotato)</label></div>\n  <div class=\"three\">\n    <label>Un tavolo prenotato resta occupato (minuti)<input type=\"number\" name=\"reservation_minutes\" min=\"30\" step=\"15\" value=\"";
+output += runtime.suppressValue(runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "s")),"reservation_minutes"), env.opts.autoescape);
+output += "\"></label>\n    <label>Persone massime per richiesta<input type=\"number\" name=\"reservation_max_people\" min=\"1\" value=\"";
 output += runtime.suppressValue(runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "s")),"reservation_max_people"), env.opts.autoescape);
 output += "\"></label>\n    <label>Giorni di anticipo massimi<input type=\"number\" name=\"reservation_days_ahead\" min=\"1\" value=\"";
 output += runtime.suppressValue(runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "s")),"reservation_days_ahead"), env.opts.autoescape);
@@ -1863,12 +1870,15 @@ output += t_4;
 (parentTemplate ? function(e, c, f, r, cb) { cb(""); } : context.getBlock("content"))(env, context, frame, runtime, function(t_7,t_6) {
 if(t_7) { cb(t_7); return; }
 output += t_6;
+(parentTemplate ? function(e, c, f, r, cb) { cb(""); } : context.getBlock("scripts"))(env, context, frame, runtime, function(t_9,t_8) {
+if(t_9) { cb(t_9); return; }
+output += t_8;
 if(parentTemplate) {
 parentTemplate.rootRenderFunc(env, context, frame, runtime, cb);
 } else {
 cb(null, output);
 }
-})})});
+})})})});
 } catch (e) {
   cb(runtime.handleError(e, lineno, colno));
 }
@@ -1904,40 +1914,40 @@ output += "<section class=\"panel warn\">\n  <h2>Da confermare (";
 output += runtime.suppressValue(env.getFilter("length").call(context, runtime.contextOrFrameLookup(context, frame, "pending")), env.opts.autoescape);
 output += ")</h2>\n  <p class=\"muted small\">Richieste arrivate dal sito: chiama il cliente, poi conferma o annulla.</p>\n  <table class=\"list\"><tbody>\n";
 frame = frame.push();
-var t_10 = runtime.contextOrFrameLookup(context, frame, "pending");
-if(t_10) {t_10 = runtime.fromIterator(t_10);
-var t_9 = t_10.length;
-for(var t_8=0; t_8 < t_10.length; t_8++) {
-var t_11 = t_10[t_8];
-frame.set("r", t_11);
-frame.set("loop.index", t_8 + 1);
-frame.set("loop.index0", t_8);
-frame.set("loop.revindex", t_9 - t_8);
-frame.set("loop.revindex0", t_9 - t_8 - 1);
-frame.set("loop.first", t_8 === 0);
-frame.set("loop.last", t_8 === t_9 - 1);
-frame.set("loop.length", t_9);
+var t_12 = runtime.contextOrFrameLookup(context, frame, "pending");
+if(t_12) {t_12 = runtime.fromIterator(t_12);
+var t_11 = t_12.length;
+for(var t_10=0; t_10 < t_12.length; t_10++) {
+var t_13 = t_12[t_10];
+frame.set("r", t_13);
+frame.set("loop.index", t_10 + 1);
+frame.set("loop.index0", t_10);
+frame.set("loop.revindex", t_11 - t_10);
+frame.set("loop.revindex0", t_11 - t_10 - 1);
+frame.set("loop.first", t_10 === 0);
+frame.set("loop.last", t_10 === t_11 - 1);
+frame.set("loop.length", t_11);
 output += "    <tr><td>";
-output += runtime.suppressValue(runtime.memberLookup((t_11),"day"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_13),"day"), env.opts.autoescape);
 output += " ";
-output += runtime.suppressValue(runtime.memberLookup((t_11),"time"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_13),"time"), env.opts.autoescape);
 output += "</td><td><strong>";
-output += runtime.suppressValue(runtime.memberLookup((t_11),"name"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_13),"name"), env.opts.autoescape);
 output += "</strong> · ";
-output += runtime.suppressValue(runtime.memberLookup((t_11),"people"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_13),"people"), env.opts.autoescape);
 output += " pers.<br><a href=\"tel:";
-output += runtime.suppressValue(runtime.memberLookup((t_11),"phone"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_13),"phone"), env.opts.autoescape);
 output += "\">";
-output += runtime.suppressValue(runtime.memberLookup((t_11),"phone"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_13),"phone"), env.opts.autoescape);
 output += "</a>";
-if(runtime.memberLookup((t_11),"note")) {
+if(runtime.memberLookup((t_13),"note")) {
 output += "<br><em>";
-output += runtime.suppressValue(runtime.memberLookup((t_11),"note"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_13),"note"), env.opts.autoescape);
 output += "</em>";
 ;
 }
 output += "</td>\n    <td><form class=\"inline\" method=\"post\" action=\"/admin/prenotazioni\"><input type=\"hidden\" name=\"id\" value=\"";
-output += runtime.suppressValue(runtime.memberLookup((t_11),"id"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_13),"id"), env.opts.autoescape);
 output += "\"><input type=\"hidden\" name=\"day\" value=\"";
 output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "day"), env.opts.autoescape);
 output += "\">\n      <button class=\"btn btn-small\" name=\"status\" value=\"confermata\">Conferma</button>\n      <button class=\"btn btn-small btn-ghost\" name=\"status\" value=\"annullata\">Annulla</button></form></td></tr>\n";
@@ -1958,136 +1968,136 @@ output += " persone</h2>\n";
 if(runtime.contextOrFrameLookup(context, frame, "rows")) {
 output += "  <table class=\"list\">\n    <thead><tr><th>Ora</th><th>Cliente</th><th>Persone</th><th>Tavolo</th><th>Stato</th></tr></thead>\n    <tbody>\n";
 frame = frame.push();
-var t_14 = runtime.contextOrFrameLookup(context, frame, "rows");
-if(t_14) {t_14 = runtime.fromIterator(t_14);
-var t_13 = t_14.length;
-for(var t_12=0; t_12 < t_14.length; t_12++) {
-var t_15 = t_14[t_12];
-frame.set("r", t_15);
-frame.set("loop.index", t_12 + 1);
-frame.set("loop.index0", t_12);
-frame.set("loop.revindex", t_13 - t_12);
-frame.set("loop.revindex0", t_13 - t_12 - 1);
-frame.set("loop.first", t_12 === 0);
-frame.set("loop.last", t_12 === t_13 - 1);
-frame.set("loop.length", t_13);
+var t_16 = runtime.contextOrFrameLookup(context, frame, "rows");
+if(t_16) {t_16 = runtime.fromIterator(t_16);
+var t_15 = t_16.length;
+for(var t_14=0; t_14 < t_16.length; t_14++) {
+var t_17 = t_16[t_14];
+frame.set("r", t_17);
+frame.set("loop.index", t_14 + 1);
+frame.set("loop.index0", t_14);
+frame.set("loop.revindex", t_15 - t_14);
+frame.set("loop.revindex0", t_15 - t_14 - 1);
+frame.set("loop.first", t_14 === 0);
+frame.set("loop.last", t_14 === t_15 - 1);
+frame.set("loop.length", t_15);
 output += "      <tr class=\"";
-output += runtime.suppressValue((runtime.inOperator(runtime.memberLookup((t_15),"status"),["annullata","no_show"])?"cancelled":""), env.opts.autoescape);
+output += runtime.suppressValue((runtime.inOperator(runtime.memberLookup((t_17),"status"),["annullata","no_show"])?"cancelled":""), env.opts.autoescape);
 output += "\">\n        <td><strong>";
-output += runtime.suppressValue(runtime.memberLookup((t_15),"time"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_17),"time"), env.opts.autoescape);
 output += "</strong></td>\n        <td>";
-output += runtime.suppressValue(runtime.memberLookup((t_15),"name"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_17),"name"), env.opts.autoescape);
 output += "<br><a href=\"tel:";
-output += runtime.suppressValue(runtime.memberLookup((t_15),"phone"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_17),"phone"), env.opts.autoescape);
 output += "\">";
-output += runtime.suppressValue(runtime.memberLookup((t_15),"phone"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_17),"phone"), env.opts.autoescape);
 output += "</a>";
-if(runtime.memberLookup((t_15),"note")) {
+if(runtime.memberLookup((t_17),"note")) {
 output += "<br><em>";
-output += runtime.suppressValue(runtime.memberLookup((t_15),"note"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_17),"note"), env.opts.autoescape);
 output += "</em>";
 ;
 }
 output += "<br><span class=\"muted small\">da ";
-output += runtime.suppressValue(runtime.memberLookup((t_15),"source"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_17),"source"), env.opts.autoescape);
 output += "</span></td>\n        <td>";
-output += runtime.suppressValue(runtime.memberLookup((t_15),"people"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_17),"people"), env.opts.autoescape);
 output += "</td>\n        <td><form class=\"inline\" method=\"post\" action=\"/admin/prenotazioni\"><input type=\"hidden\" name=\"id\" value=\"";
-output += runtime.suppressValue(runtime.memberLookup((t_15),"id"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_17),"id"), env.opts.autoescape);
 output += "\"><input type=\"hidden\" name=\"day\" value=\"";
 output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "day"), env.opts.autoescape);
 output += "\">\n          <select name=\"table_id\" onchange=\"this.form.submit()\" aria-label=\"Tavolo per ";
-output += runtime.suppressValue(runtime.memberLookup((t_15),"name"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_17),"name"), env.opts.autoescape);
 output += "\"><option value=\"\">—</option>";
 frame = frame.push();
-var t_18 = runtime.contextOrFrameLookup(context, frame, "tables");
-if(t_18) {t_18 = runtime.fromIterator(t_18);
-var t_17 = t_18.length;
-for(var t_16=0; t_16 < t_18.length; t_16++) {
-var t_19 = t_18[t_16];
-frame.set("t", t_19);
-frame.set("loop.index", t_16 + 1);
-frame.set("loop.index0", t_16);
-frame.set("loop.revindex", t_17 - t_16);
-frame.set("loop.revindex0", t_17 - t_16 - 1);
-frame.set("loop.first", t_16 === 0);
-frame.set("loop.last", t_16 === t_17 - 1);
-frame.set("loop.length", t_17);
+var t_20 = runtime.contextOrFrameLookup(context, frame, "tables");
+if(t_20) {t_20 = runtime.fromIterator(t_20);
+var t_19 = t_20.length;
+for(var t_18=0; t_18 < t_20.length; t_18++) {
+var t_21 = t_20[t_18];
+frame.set("t", t_21);
+frame.set("loop.index", t_18 + 1);
+frame.set("loop.index0", t_18);
+frame.set("loop.revindex", t_19 - t_18);
+frame.set("loop.revindex0", t_19 - t_18 - 1);
+frame.set("loop.first", t_18 === 0);
+frame.set("loop.last", t_18 === t_19 - 1);
+frame.set("loop.length", t_19);
 output += "<option value=\"";
-output += runtime.suppressValue(runtime.memberLookup((t_19),"id"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_21),"id"), env.opts.autoescape);
 output += "\"";
-if(runtime.memberLookup((t_15),"table_id") == runtime.memberLookup((t_19),"id")) {
+if(runtime.memberLookup((t_17),"table_id") == runtime.memberLookup((t_21),"id")) {
 output += " selected";
 ;
 }
 output += ">";
-output += runtime.suppressValue(runtime.memberLookup((t_19),"number"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_21),"number"), env.opts.autoescape);
 output += " (";
-output += runtime.suppressValue(runtime.memberLookup((t_19),"seats"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_21),"seats"), env.opts.autoescape);
 output += ")</option>";
 ;
 }
 }
 frame = frame.pop();
 output += "</select></form></td>\n        <td><form class=\"inline\" method=\"post\" action=\"/admin/prenotazioni\"><input type=\"hidden\" name=\"id\" value=\"";
-output += runtime.suppressValue(runtime.memberLookup((t_15),"id"), env.opts.autoescape);
+output += runtime.suppressValue(runtime.memberLookup((t_17),"id"), env.opts.autoescape);
 output += "\"><input type=\"hidden\" name=\"day\" value=\"";
 output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "day"), env.opts.autoescape);
 output += "\">\n          <select name=\"status\" onchange=\"this.form.submit()\" aria-label=\"Stato\">";
 frame = frame.push();
-var t_22 = env.getFilter("items").call(context, runtime.contextOrFrameLookup(context, frame, "RES_STATUS"));
-if(t_22) {t_22 = runtime.fromIterator(t_22);
-var t_20;
-if(runtime.isArray(t_22)) {
-var t_21 = t_22.length;
-for(t_20=0; t_20 < t_22.length; t_20++) {
-var t_23 = t_22[t_20][0];
-frame.set("[object Object]", t_22[t_20][0]);
-var t_24 = t_22[t_20][1];
-frame.set("[object Object]", t_22[t_20][1]);
-frame.set("loop.index", t_20 + 1);
-frame.set("loop.index0", t_20);
-frame.set("loop.revindex", t_21 - t_20);
-frame.set("loop.revindex0", t_21 - t_20 - 1);
-frame.set("loop.first", t_20 === 0);
-frame.set("loop.last", t_20 === t_21 - 1);
-frame.set("loop.length", t_21);
-output += "<option value=\"";
-output += runtime.suppressValue(t_23, env.opts.autoescape);
-output += "\"";
-if(runtime.memberLookup((t_15),"status") == t_23) {
-output += " selected";
-;
-}
-output += ">";
-output += runtime.suppressValue(t_24, env.opts.autoescape);
-output += "</option>";
-;
-}
-} else {
-t_20 = -1;
-var t_21 = runtime.keys(t_22).length;
-for(var t_25 in t_22) {
-t_20++;
-var t_26 = t_22[t_25];
-frame.set("k", t_25);
-frame.set("label", t_26);
-frame.set("loop.index", t_20 + 1);
-frame.set("loop.index0", t_20);
-frame.set("loop.revindex", t_21 - t_20);
-frame.set("loop.revindex0", t_21 - t_20 - 1);
-frame.set("loop.first", t_20 === 0);
-frame.set("loop.last", t_20 === t_21 - 1);
-frame.set("loop.length", t_21);
+var t_24 = env.getFilter("items").call(context, runtime.contextOrFrameLookup(context, frame, "RES_STATUS"));
+if(t_24) {t_24 = runtime.fromIterator(t_24);
+var t_22;
+if(runtime.isArray(t_24)) {
+var t_23 = t_24.length;
+for(t_22=0; t_22 < t_24.length; t_22++) {
+var t_25 = t_24[t_22][0];
+frame.set("[object Object]", t_24[t_22][0]);
+var t_26 = t_24[t_22][1];
+frame.set("[object Object]", t_24[t_22][1]);
+frame.set("loop.index", t_22 + 1);
+frame.set("loop.index0", t_22);
+frame.set("loop.revindex", t_23 - t_22);
+frame.set("loop.revindex0", t_23 - t_22 - 1);
+frame.set("loop.first", t_22 === 0);
+frame.set("loop.last", t_22 === t_23 - 1);
+frame.set("loop.length", t_23);
 output += "<option value=\"";
 output += runtime.suppressValue(t_25, env.opts.autoescape);
 output += "\"";
-if(runtime.memberLookup((t_15),"status") == t_25) {
+if(runtime.memberLookup((t_17),"status") == t_25) {
 output += " selected";
 ;
 }
 output += ">";
 output += runtime.suppressValue(t_26, env.opts.autoescape);
+output += "</option>";
+;
+}
+} else {
+t_22 = -1;
+var t_23 = runtime.keys(t_24).length;
+for(var t_27 in t_24) {
+t_22++;
+var t_28 = t_24[t_27];
+frame.set("k", t_27);
+frame.set("label", t_28);
+frame.set("loop.index", t_22 + 1);
+frame.set("loop.index0", t_22);
+frame.set("loop.revindex", t_23 - t_22);
+frame.set("loop.revindex0", t_23 - t_22 - 1);
+frame.set("loop.first", t_22 === 0);
+frame.set("loop.last", t_22 === t_23 - 1);
+frame.set("loop.length", t_23);
+output += "<option value=\"";
+output += runtime.suppressValue(t_27, env.opts.autoescape);
+output += "\"";
+if(runtime.memberLookup((t_17),"status") == t_27) {
+output += " selected";
+;
+}
+output += ">";
+output += runtime.suppressValue(t_28, env.opts.autoescape);
 output += "</option>";
 ;
 }
@@ -2106,9 +2116,80 @@ else {
 output += "<p class=\"muted\">Nessuna prenotazione.</p>";
 ;
 }
-output += "</section>\n\n<form class=\"panel form\" method=\"post\" action=\"/admin/prenotazioni\">\n  <h2>Aggiungi (telefono o di persona)</h2>\n  <input type=\"hidden\" name=\"action\" value=\"add\">\n  <div class=\"three\">\n    <label>Giorno<input type=\"date\" name=\"day\" value=\"";
+output += "</section>\n\n<section class=\"panel\">\n  <h2>Prenota scegliendo il tavolo</h2>\n  <p class=\"muted small\">Verde libero, rosso in uso adesso, giallo già prenotato a quell'ora. Tocca un tavolo verde per scegliere l'orario.</p>\n";
+var t_29;
+t_29 = "staff";
+frame.set("tmap_mode", t_29, true);
+if(frame.topLevel) {
+context.setVariable("tmap_mode", t_29);
+}
+if(frame.topLevel) {
+context.addExport("tmap_mode", t_29);
+}
+var t_30;
+t_30 = runtime.contextOrFrameLookup(context, frame, "day");
+frame.set("tmap_day", t_30, true);
+if(frame.topLevel) {
+context.setVariable("tmap_day", t_30);
+}
+if(frame.topLevel) {
+context.addExport("tmap_day", t_30);
+}
+var t_31;
+t_31 = runtime.contextOrFrameLookup(context, frame, "today");
+frame.set("min_day", t_31, true);
+if(frame.topLevel) {
+context.setVariable("min_day", t_31);
+}
+if(frame.topLevel) {
+context.addExport("min_day", t_31);
+}
+var t_32;
+t_32 = "";
+frame.set("max_day", t_32, true);
+if(frame.topLevel) {
+context.setVariable("max_day", t_32);
+}
+if(frame.topLevel) {
+context.addExport("max_day", t_32);
+}
+var tasks = [];
+tasks.push(
+function(callback) {
+env.getTemplate("public/_tavoli.html", false, "admin/prenotazioni.html", false, function(t_34,t_33) {
+if(t_34) { cb(t_34); return; }
+callback(null,t_33);});
+});
+tasks.push(
+function(template, callback){
+template.render(context.getVariables(), frame, function(t_36,t_35) {
+if(t_36) { cb(t_36); return; }
+callback(null,t_35);});
+});
+tasks.push(
+function(result, callback){
+output += result;
+callback(null);
+});
+env.waterfall(tasks, function(){
+output += "</section>\n\n<form class=\"panel form\" method=\"post\" action=\"/admin/prenotazioni\">\n  <h2>Aggiungi senza tavolo (telefono o di persona)</h2>\n  <input type=\"hidden\" name=\"action\" value=\"add\">\n  <div class=\"three\">\n    <label>Giorno<input type=\"date\" name=\"day\" value=\"";
 output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "day"), env.opts.autoescape);
 output += "\" required></label>\n    <label>Ora<input type=\"time\" name=\"time\" value=\"20:00\" required></label>\n    <label>Persone<input type=\"number\" name=\"people\" min=\"1\" max=\"200\" value=\"2\" required></label>\n  </div>\n  <div class=\"two\">\n    <label>Nome<input name=\"name\" required maxlength=\"80\"></label>\n    <label>Telefono<input name=\"phone\" type=\"tel\" required maxlength=\"30\"></label>\n  </div>\n  <label>Note<input name=\"note\" maxlength=\"500\"></label>\n  <button class=\"btn\">Aggiungi confermata</button>\n</form>\n";
+cb(null, output);
+});
+} catch (e) {
+  cb(runtime.handleError(e, lineno, colno));
+}
+}
+function b_scripts(env, context, frame, runtime, cb) {
+var lineno = 72;
+var colno = 3;
+var output = "";
+try {
+var frame = frame.push(true);
+output += "<script src=\"/static/js/tavoli.js?v=";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "v"), env.opts.autoescape);
+output += "\" defer></script>";
 cb(null, output);
 ;
 } catch (e) {
@@ -2118,6 +2199,7 @@ cb(null, output);
 return {
 b_title: b_title,
 b_content: b_content,
+b_scripts: b_scripts,
 root: root
 };
 
@@ -3557,6 +3639,55 @@ root: root
 
 })();
 })();
+(function() {(window.nunjucksPrecompiled = window.nunjucksPrecompiled || {})["public/_tavoli.html"] = (function() {
+function root(env, context, frame, runtime, cb) {
+var lineno = 0;
+var colno = 0;
+var output = "";
+try {
+var parentTemplate = null;
+output += "\n<div class=\"tmap\" data-mode=\"";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "tmap_mode"), env.opts.autoescape);
+output += "\" data-day=\"";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "tmap_day"), env.opts.autoescape);
+output += "\" data-min=\"";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "min_day"), env.opts.autoescape);
+output += "\" data-max=\"";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "max_day"), env.opts.autoescape);
+output += "\" data-people=\"";
+output += runtime.suppressValue(runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "s")),"reservation_max_people"), env.opts.autoescape);
+output += "\">\n  <div class=\"tmap-bar\">\n    <label>Giorno<input type=\"date\" class=\"tmap-day\" value=\"";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "tmap_day"), env.opts.autoescape);
+output += "\" min=\"";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "min_day"), env.opts.autoescape);
+output += "\" max=\"";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "max_day"), env.opts.autoescape);
+output += "\"></label>\n    <label>Ora<input type=\"time\" class=\"tmap-time\" step=\"900\"></label>\n  </div>\n  <p class=\"tmap-legend\"><span class=\"k free\">Libero</span><span class=\"k use\">In uso</span><span class=\"k booked\">Prenotato</span></p>\n  <p class=\"small tmap-status\" role=\"status\" aria-live=\"polite\">Caricamento…</p>\n  <div class=\"tmap-areas\"></div>\n  <dialog class=\"sheet tmap-dlg\" aria-labelledby=\"tmap-title\">\n    <form method=\"dialog\" class=\"sheet-in tmap-form\">\n      <div class=\"sheet-head\"><h2 id=\"tmap-title\">Tavolo</h2><button class=\"x\" value=\"close\" aria-label=\"Chiudi\">×</button></div>\n      <p class=\"small tmap-seats\"></p>\n      <label>Giorno<input type=\"date\" name=\"day\" required min=\"";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "min_day"), env.opts.autoescape);
+output += "\" max=\"";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "max_day"), env.opts.autoescape);
+output += "\"></label>\n      <fieldset class=\"tmap-times-box\"><legend>Ora</legend><p class=\"small tmap-times-msg\"></p><div class=\"tmap-times\"></div></fieldset>\n      <label>Persone<input type=\"number\" name=\"people\" min=\"1\" value=\"2\" required inputmode=\"numeric\"></label>\n      <label>Nome<input name=\"name\" required minlength=\"2\" maxlength=\"80\" autocomplete=\"name\"></label>\n      <label>Telefono<input name=\"phone\" type=\"tel\" required minlength=\"5\" maxlength=\"30\" autocomplete=\"tel\"></label>\n";
+if(runtime.contextOrFrameLookup(context, frame, "tmap_mode") == "sito") {
+output += "<label>Email (facoltativa)<input name=\"email\" type=\"email\" maxlength=\"120\" autocomplete=\"email\"></label>";
+;
+}
+output += "      <label>Note<input name=\"note\" maxlength=\"500\"></label>\n      <div class=\"hp\" aria-hidden=\"true\"><label>Sito<input name=\"website\" tabindex=\"-1\" autocomplete=\"off\"></label></div>\n      <p class=\"error tmap-error\" role=\"alert\"></p>\n      <button class=\"btn btn-big tmap-send\" type=\"button\" disabled>Scegli un orario</button>\n      <div class=\"ok tmap-done\" hidden></div>\n    </form>\n  </dialog>\n</div>\n";
+if(parentTemplate) {
+parentTemplate.rootRenderFunc(env, context, frame, runtime, cb);
+} else {
+cb(null, output);
+}
+;
+} catch (e) {
+  cb(runtime.handleError(e, lineno, colno));
+}
+}
+return {
+root: root
+};
+
+})();
+})();
 (function() {(window.nunjucksPrecompiled = window.nunjucksPrecompiled || {})["public/base.html"] = (function() {
 function root(env, context, frame, runtime, cb) {
 var lineno = 0;
@@ -4318,12 +4449,15 @@ output += t_4;
 (parentTemplate ? function(e, c, f, r, cb) { cb(""); } : context.getBlock("content"))(env, context, frame, runtime, function(t_7,t_6) {
 if(t_7) { cb(t_7); return; }
 output += t_6;
+(parentTemplate ? function(e, c, f, r, cb) { cb(""); } : context.getBlock("scripts"))(env, context, frame, runtime, function(t_9,t_8) {
+if(t_9) { cb(t_9); return; }
+output += t_8;
 if(parentTemplate) {
 parentTemplate.rootRenderFunc(env, context, frame, runtime, cb);
 } else {
 cb(null, output);
 }
-})})});
+})})})});
 } catch (e) {
   cb(runtime.handleError(e, lineno, colno));
 }
@@ -4378,6 +4512,48 @@ output += "</p>\n";
 }
 else {
 output += "      <p class=\"lead\">Scegli giorno, ora e numero di persone: la prenotazione è confermata quando ti richiamiamo.</p>\n";
+if(runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "s")),"table_booking") == "1") {
+output += "      <section class=\"card tmap-card\">\n        <h2 class=\"h3\">Scegli il tuo tavolo</h2>\n        <p class=\"small\">Tocca un tavolo verde per vedere gli orari liberi.</p>\n";
+var t_10;
+t_10 = "sito";
+frame.set("tmap_mode", t_10, true);
+if(frame.topLevel) {
+context.setVariable("tmap_mode", t_10);
+}
+if(frame.topLevel) {
+context.addExport("tmap_mode", t_10);
+}
+var t_11;
+t_11 = runtime.contextOrFrameLookup(context, frame, "min_day");
+frame.set("tmap_day", t_11, true);
+if(frame.topLevel) {
+context.setVariable("tmap_day", t_11);
+}
+if(frame.topLevel) {
+context.addExport("tmap_day", t_11);
+}
+var tasks = [];
+tasks.push(
+function(callback) {
+env.getTemplate("public/_tavoli.html", false, "public/prenota.html", false, function(t_13,t_12) {
+if(t_13) { cb(t_13); return; }
+callback(null,t_12);});
+});
+tasks.push(
+function(template, callback){
+template.render(context.getVariables(), frame, function(t_15,t_14) {
+if(t_15) { cb(t_15); return; }
+callback(null,t_14);});
+});
+tasks.push(
+function(result, callback){
+output += result;
+callback(null);
+});
+env.waterfall(tasks, function(){
+output += "      </section>\n      <h2 class=\"h3 or-form\">Oppure lascia la richiesta senza scegliere il tavolo</h2>\n";
+});
+}
 if(runtime.contextOrFrameLookup(context, frame, "error")) {
 output += "<p class=\"error\" role=\"alert\">";
 output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "error"), env.opts.autoescape);
@@ -4416,9 +4592,28 @@ cb(null, output);
   cb(runtime.handleError(e, lineno, colno));
 }
 }
+function b_scripts(env, context, frame, runtime, cb) {
+var lineno = 40;
+var colno = 3;
+var output = "";
+try {
+var frame = frame.push(true);
+if(runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "s")),"table_booking") == "1" && !runtime.contextOrFrameLookup(context, frame, "ok") && runtime.memberLookup((runtime.contextOrFrameLookup(context, frame, "s")),"reservations_enabled") == "1") {
+output += "<script src=\"/static/js/tavoli.js?v=";
+output += runtime.suppressValue(runtime.contextOrFrameLookup(context, frame, "v"), env.opts.autoescape);
+output += "\" defer></script>";
+;
+}
+cb(null, output);
+;
+} catch (e) {
+  cb(runtime.handleError(e, lineno, colno));
+}
+}
 return {
 b_title: b_title,
 b_content: b_content,
+b_scripts: b_scripts,
 root: root
 };
 
