@@ -1,0 +1,18 @@
+body{margin:0;font:14px/1.35 system-ui,sans-serif;color:#000;background:#fff}
+.ticket{width:72mm;margin:0 auto;padding:4mm 0}
+.ticket h1{font-size:18px;margin:0 0 2mm;text-align:center}
+.ticket p{margin:0 0 2mm}
+.big{font-size:22px;font-weight:800}
+.ticket table{width:100%;border-collapse:collapse;margin:3mm 0}
+.ticket td{padding:1.2mm 0;border-bottom:1px dashed #999;vertical-align:top}
+.qty{width:12mm;font-weight:800;font-size:18px}
+.num{text-align:right;white-space:nowrap}
+.tot td{font-weight:800;font-size:17px;border-bottom:0}
+.small{font-size:11px}
+.bar-print{display:flex;gap:1rem;align-items:center;justify-content:space-between;padding:1rem;background:#f4f2ef}
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62mm,1fr));gap:6mm;padding:8mm}
+.qr-card{border:1px dashed #999;border-radius:4mm;padding:5mm;text-align:center;break-inside:avoid}
+.qr svg{width:44mm;height:44mm}
+.qr-name{font-weight:700;margin:0 0 2mm}.qr-table{font-size:20px;font-weight:800;margin:2mm 0 0}
+.qr-help{font-size:12px;margin:1mm 0}.qr-code{font-size:13px;margin:1mm 0 0}
+@media print{.no-print{display:none}@page{margin:8mm}.qr-grid{padding:0}}

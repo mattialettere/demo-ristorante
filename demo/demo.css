@@ -1,0 +1,16 @@
+.demo-fab{position:fixed;left:12px;bottom:12px;z-index:60;border:0;border-radius:999px;padding:.55rem 1rem;background:#1f1b18;color:#fff;
+  font:700 .9rem system-ui,sans-serif;box-shadow:0 4px 18px #0004;cursor:pointer}
+.demo-fab.up{bottom:92px}
+.demo-guide{max-width:520px;width:calc(100% - 2rem);border:0;border-radius:16px;padding:1.2rem 1.3rem;font:15px/1.5 system-ui,sans-serif;color:#1f1b18}
+.demo-guide::backdrop{background:#0008}
+.demo-guide h2{margin:0 0 .6rem;font:700 1.3rem system-ui,sans-serif}
+.demo-guide ul{padding-left:1.1rem}.demo-guide li{margin:.3rem 0}
+.demo-actions{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap}
+.demo-actions button{min-height:42px;padding:.4rem 1rem;border-radius:10px;border:1px solid #8a3b23;background:#fff;color:#8a3b23;font:600 .95rem system-ui,sans-serif;cursor:pointer}
+.demo-actions button[value=close]{background:#8a3b23;color:#fff}
+.demo-tables{margin:1rem auto 3rem;background:#fff8e6;border:1px dashed #d9b35c;border-radius:14px;padding:1rem}
+.demo-tables div{display:flex;flex-wrap:wrap;gap:.5rem}
+.demo-tables a{padding:.5rem .9rem;border-radius:999px;background:#fff;border:1px solid #d9b35c;text-decoration:none;font-weight:700}
+.demo-hint{background:#fff8e6;border:1px dashed #d9b35c;border-radius:10px;padding:.6rem .8rem;font-size:.9rem}
+.demo-boot{font:16px system-ui,sans-serif;text-align:center;padding:4rem 1rem;color:#6b625b}
+@media print{.demo-fab{display:none}}
